@@ -1,0 +1,38 @@
+{
+  "name": "snow-card",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">= 26.9.0",
+    "pnpm": ">=12.14.0"
+  },
+  "scripts": {
+    "snow": "node src/main.ts",
+    "gallery": "node src/gallery.ts",
+    "lint": "eslint --max-warnings 0 .",
+    "check-types": "tsc --noEmit",
+    "test": "vitest --run",
+    "test:watch": "vitest",
+    "format": "prettier --write \"**/*.{js,jsx,mjs,ts,tsx,css,scss,md,json,yaml,yml}\"",
+    "format:check": "prettier --check \"**/*.{js,jsx,mjs,ts,tsx,css,scss,md,json,yaml,yml}\"",
+    "prepare": "husky",
+    "sync:claude": "pnpm dlx degit tyalau/.github/claude/rules .claude/rules --force && pnpm dlx degit tyalau/.github/claude/skills .claude/skills --force"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@tyalau/eslint-config": "0.1.0-beta.2",
+    "@tyalau/prettier-config": "0.1.0-beta.1",
+    "@tyalau/typescript-config": "0.1.0-beta.0",
+    "@types/node": "^26",
+    "eslint": "^9.39.4",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
+  },
+  "prettier": "@tyalau/prettier-config"
+}

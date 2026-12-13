@@ -1,0 +1,68 @@
+name: Claude Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+    # Skip PRs that only change files the rules cannot review
+    paths-ignore:
+      - "pnpm-lock.yaml"
+
+# A new push replaces the review of the previous one
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Dependabot runs get no repo secrets, and bump PRs don't need a rules review.
+    # The Claude sync PR is opened by a bot, which the action refuses to run for.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.actor != 'dependabot[bot]' &&
+      github.head_ref != 'chore/sync-claude'
+    permissions:
+      contents: read
+      pull-requests: read
+      # The action exchanges the OIDC token for the Claude GitHub App token that posts comments
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Review the pull request
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          use_sticky_comment: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request against the repo's own rules: the root CLAUDE.md,
+            docs/card-spec.md, and the files in .claude/rules/ that match the changed files.
+
+            Report only real violations of those rules: lint, format or TypeScript rules
+            copied into this repo instead of coming from the @tyalau presets, edits to files
+            synced from tyalau/.github (.claude/rules and .claude/skills), a visible or text
+            change that contradicts or does not update docs/card-spec.md, captions or labels
+            that claim snow quality, lift status or a number that is not in the data, a token
+            or secret in the SVG, the manifest or logs, hand-edited generated output, and
+            missing tests for changed behavior. Do not comment on anything ESLint, TypeScript
+            or Prettier already enforce, and do not suggest style changes or praise the code.
+
+            Report only violations you can see in the diff. Do not speculate about how
+            the code might be used. List at most 5 findings, most important first, and
+            quote the rule each one breaks. No severity labels and no verdict header such
+            as "changes requested". If you find nothing, say so in one line.
+            Post the review as a single PR comment with
+            `gh pr comment ${{ github.event.pull_request.number }} --body "<review>"`,
+            even when you found nothing. Do not push, approve or request changes.
+          claude_args: |
+            --max-turns 10
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Read,Grep,Glob,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"

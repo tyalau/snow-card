@@ -1,0 +1,23 @@
+name: Sync Claude files
+
+# Open a PR when the shared Claude rules and skills in tyalau/.github changed.
+# Run it by hand to sync from a branch while trying a change.
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      source-ref:
+        description: Branch or tag of tyalau/.github to sync from
+        default: main
+
+jobs:
+  sync:
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    uses: tyalau/.github/.github/workflows/sync-claude.yml@main
+    with:
+      source-ref: ${{ inputs.source-ref || 'main' }}
+      ci-workflow: ci.yml

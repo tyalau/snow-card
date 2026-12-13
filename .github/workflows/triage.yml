@@ -1,0 +1,11 @@
+name: Pull Request Triage
+
+on:
+  pull_request:
+
+jobs:
+  triage:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: tyalau/.github/.github/workflows/triage.yml@main
