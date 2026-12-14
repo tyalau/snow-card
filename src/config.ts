@@ -1,4 +1,4 @@
-/** How many ranked cards the job publishes (the pool of candidates is about 8). */
+/** How many ranked cards the job publishes (the pool of candidates is 16). */
 export const TOP_N = 5
 
 /** A resort only qualifies for the ranking with at least this much snow on the ground. */
