@@ -173,14 +173,14 @@ importers:
         specifier: ^21.3.0
         version: 21.3.0
       '@tyalau/eslint-config':
-        specifier: 0.1.0-beta.2
-        version: 0.1.0-beta.2(@typescript-eslint/parser@8.75.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+        specifier: 0.1.0
+        version: 0.1.0(@typescript-eslint/parser@8.75.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       '@tyalau/prettier-config':
-        specifier: 0.1.0-beta.1
-        version: 0.1.0-beta.1(prettier@3.10.2)
+        specifier: 0.1.0
+        version: 0.1.0(prettier@3.10.2)
       '@tyalau/typescript-config':
-        specifier: 0.1.0-beta.0
-        version: 0.1.0-beta.0
+        specifier: 0.1.0
+        version: 0.1.0
       '@types/node':
         specifier: ^26
         version: 26.6.12
@@ -599,19 +599,19 @@ packages:
       svelte:
         optional: true
 
-  '@tyalau/eslint-config@0.1.0-beta.2':
-    resolution: {integrity: sha512-g/TBVNSfWN8DU3EOrZ0dNWI4x0r81dyQZuFpWwB8bA6SMraQx5i5aaT6n41GVKZ2odriAtPcM8MJft3gtgnGNg==}
+  '@tyalau/eslint-config@0.1.0':
+    resolution: {integrity: sha512-SiJ7/3onq4zvqOgNq/1U2CCbKfmLm9+kQYaqLkJtGY27rWTnrLLEka61e+dvP+YfE63cCGGOeY2UvBsybR5qJg==}
     peerDependencies:
       eslint: ^9.39.1
       typescript: '>=5.9.2 <6.1.0'
 
-  '@tyalau/prettier-config@0.1.0-beta.1':
-    resolution: {integrity: sha512-0DpNfNTUxbzhNx6IwILiR86wxh9aFqsM88BlsBXGRt3zXCEryNO7volKY4dkEFSF3EGmNS1T5vsDmQbhuc9rfA==}
+  '@tyalau/prettier-config@0.1.0':
+    resolution: {integrity: sha512-p0wXMc0V8jC2wfmtOxVLrlIkL41ZwV3w/jcwzw31AtnpTUCOzZsa57+AR8qfoVIXqJXRUplFWkLgCCedmOk+SA==}
     peerDependencies:
       prettier: ^3.8.2
 
-  '@tyalau/typescript-config@0.1.0-beta.0':
-    resolution: {integrity: sha512-U9/1CcweaOqSGTPKcPjDjcVtW5GGKsRhWhtlABXMP1DXpV3wP7bdq8n8QzSmPcgCfLlYlM6mt0xMLInHm8o6ug==}
+  '@tyalau/typescript-config@0.1.0':
+    resolution: {integrity: sha512-GXYlvToYmN8ZhLQ1QLudKZu8GneQ9nm6buxDk3JAMel3NheQldDd6lmrWmzCuj/jB5smNW8Fv6yqqcqHYRUONA==}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -2740,7 +2740,7 @@ snapshots:
       parse-imports-exports: 0.2.4
       prettier: 3.10.2
 
-  '@tyalau/eslint-config@0.1.0-beta.2(@typescript-eslint/parser@8.75.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)':
+  '@tyalau/eslint-config@0.1.0(@typescript-eslint/parser@8.75.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)':
     dependencies:
       '@eslint/js': 9.39.5
       eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
@@ -2759,7 +2759,7 @@ snapshots:
       - eslint-plugin-import-x
       - supports-color
 
-  '@tyalau/prettier-config@0.1.0-beta.1(prettier@3.10.2)':
+  '@tyalau/prettier-config@0.1.0(prettier@3.10.2)':
     dependencies:
       '@trivago/prettier-plugin-sort-imports': 6.1.2(prettier@3.10.2)
       prettier: 3.10.2
@@ -2769,7 +2769,7 @@ snapshots:
       - prettier-plugin-svelte
       - svelte
 
-  '@tyalau/typescript-config@0.1.0-beta.0': {}
+  '@tyalau/typescript-config@0.1.0': {}
 
   '@types/chai@5.2.3':
     dependencies:
