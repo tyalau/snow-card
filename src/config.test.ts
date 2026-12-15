@@ -14,7 +14,7 @@ describe('liftMoving', () => {
   })
 })
 
-test('TOP_N stays within the pool of about 8 candidates', () => {
+test('TOP_N stays within the pool of 16 candidates', () => {
   expect(TOP_N).toBeGreaterThanOrEqual(1)
-  expect(TOP_N).toBeLessThanOrEqual(8)
+  expect(TOP_N).toBeLessThanOrEqual(16)
 })
