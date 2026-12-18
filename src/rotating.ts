@@ -11,6 +11,12 @@ type Stop = readonly [seconds: number, opacity: number]
 
 const JUMP = 0.01
 
+const DOT_DIM = 0.25
+const DOT_LIT = 0.85
+const DOT_GAP = 12
+const DOTS_CENTER_X = 320
+const DOTS_Y = 265
+
 /**
  * The opacity of card `index` of `count` over one loop, as keyframe stops in seconds.
  * Card 0 is drawn on top, so each card fades out to reveal the next one, which is already fully shown underneath.
@@ -56,7 +62,23 @@ const css = (count: number, slideSeconds: number): string => {
       .join('')
     return `.rs${i}{animation:k${i} ${loop}s linear infinite}@keyframes k${i}{${frames}}`
   })
-  return `.rs{opacity:0}.rs0{opacity:1}${rules.join('')}@media (prefers-reduced-motion:reduce){.rs{animation:none}}`
+  const dots = Array.from({ length: count }, (_, i) => {
+    const frames = slideStops(i, count, slideSeconds)
+      .map(([seconds, opacity]) => `${percent(seconds, loop)}{opacity:${(DOT_DIM + (DOT_LIT - DOT_DIM) * opacity).toFixed(2)}}`)
+      .join('')
+    return `.dt${i}{animation:d${i} ${loop}s linear infinite}@keyframes d${i}{${frames}}`
+  })
+  return `.rs{opacity:0}.rs0{opacity:1}.dt{opacity:${DOT_DIM}}.dt0{opacity:${DOT_LIT}}${rules.join('')}${dots.join('')}@media (prefers-reduced-motion:reduce){.rs,.dt{animation:none}}`
+}
+
+/** One small dot per card at the bottom, with the dot of the card on show lit, so the image reads as a slideshow. */
+const progressDots = (count: number): string => {
+  const left = DOTS_CENTER_X - ((count - 1) * DOT_GAP) / 2
+  const dots = Array.from(
+    { length: count },
+    (_, i) => `<circle class="dt dt${i}" cx="${left + i * DOT_GAP}" cy="${DOTS_Y}" r="3" fill="#14213d"/>`
+  )
+  return `<g aria-hidden="true">${dots.join('')}</g>`
 }
 
 /**
@@ -71,5 +93,5 @@ export const renderRotating = (cards: readonly Card[], slideSeconds: number = SL
   const label = `Snow report, rotating through ${cards.map((c) => c.resort.nameEn).join(', ')}.`
   // The first card goes last, so it is on top.
   const slides = drawn.map(({ body }, i) => `<g class="rs rs${i}">${body}</g>`).reverse()
-  return `${svgOpen(label, 'Snow report', css(cards.length, slideSeconds))}${slides.join('')}</svg>`
+  return `${svgOpen(label, 'Snow report', css(cards.length, slideSeconds))}${slides.join('')}${progressDots(cards.length)}</svg>`
 }

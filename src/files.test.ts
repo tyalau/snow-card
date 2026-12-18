@@ -47,10 +47,9 @@ describe('buildFiles, with ranked resorts', () => {
     })
   })
 
-  test('each card shows its own resort and its place in the ranking', () => {
+  test('each card shows its own resort, with no rank label', () => {
     expect(files[0]?.content).toContain('Kiroro')
-    expect(files[0]?.content).toContain('#1 of 5')
-    expect(files[4]?.content).toContain('#5 of 5')
+    expect(files[0]?.content).not.toMatch(/#\d+ of \d+/)
   })
 
   test('each caption is a line from the pool the card uses', () => {
@@ -82,7 +81,7 @@ describe('buildFiles, with no resort at 5 cm', () => {
     })
   })
 
-  test('the card has no rank pill and uses an off-season caption', () => {
+  test('the card uses an off-season caption', () => {
     const svg = files[0]?.content ?? ''
     expect(svg).not.toMatch(/#\d of/)
     expect(svg).toContain(escapeXml(CAPTIONS.offSeason[0]))

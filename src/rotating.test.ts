@@ -88,9 +88,15 @@ describe('renderRotating', () => {
     for (const card of cards) expect(svg).toContain(card.resort.nameEn)
   })
 
+  test('has one progress dot per card, with the dot of the card on show lit', () => {
+    expect([...svg.matchAll(/<circle class="dt dt(\d)"/g)].map((m) => m[1])).toEqual(['0', '1', '2', '3', '4'])
+    expect(svg).toContain('.dt{opacity:0.25}.dt0{opacity:0.85}')
+    for (let i = 0; i < 5; i++) expect(svg).toContain(`.dt${i}{animation:d${i} 30s linear infinite}`)
+  })
+
   test('shows only the first card under reduced motion', () => {
     expect(svg).toContain('.rs{opacity:0}.rs0{opacity:1}')
-    expect(svg).toContain('@media (prefers-reduced-motion:reduce){.rs{animation:none}}')
+    expect(svg).toContain('@media (prefers-reduced-motion:reduce){.rs,.dt{animation:none}}')
   })
 
   test('the loop follows the seconds each card is shown', () => {
