@@ -1,5 +1,16 @@
 import { describe, expect, test } from 'vitest'
-import { DEFAULT_TOP_N, liftMoving, LIFT_CLOSE, LIFT_OPEN, MAX_TOP_N, parseEnv, TOP_N } from './config.ts'
+import {
+  DEFAULT_SLIDE_SECONDS,
+  DEFAULT_TOP_N,
+  liftMoving,
+  LIFT_CLOSE,
+  LIFT_OPEN,
+  MAX_SLIDE_SECONDS,
+  MAX_TOP_N,
+  MIN_SLIDE_SECONDS,
+  parseEnv,
+  TOP_N,
+} from './config.ts'
 
 describe('liftMoving', () => {
   test.each([
@@ -35,5 +46,26 @@ describe('parseEnv', () => {
 
   test.each(['0', '17', '-2', '2.5', 'five', '5 cards'])('throws for TOP_N=%j and names the variable', (raw) => {
     expect(() => parseEnv({ TOP_N: raw })).toThrow('TOP_N')
+  })
+})
+
+describe('parseEnv, SLIDE_SECONDS', () => {
+  test.each([{}, { SLIDE_SECONDS: undefined }, { SLIDE_SECONDS: '' }, { SLIDE_SECONDS: '  ' }])(
+    'uses the default when SLIDE_SECONDS is not set (%j)',
+    (env) => {
+      expect(parseEnv(env).SLIDE_SECONDS).toBe(DEFAULT_SLIDE_SECONDS)
+    }
+  )
+
+  test.each([
+    [String(MIN_SLIDE_SECONDS), MIN_SLIDE_SECONDS],
+    [' 10 ', 10],
+    [String(MAX_SLIDE_SECONDS), MAX_SLIDE_SECONDS],
+  ])('accepts SLIDE_SECONDS=%j', (raw, expected) => {
+    expect(parseEnv({ SLIDE_SECONDS: raw }).SLIDE_SECONDS).toBe(expected)
+  })
+
+  test.each(['1', '31', '0', '-6', '4.5', 'six'])('throws for SLIDE_SECONDS=%j and names the variable', (raw) => {
+    expect(() => parseEnv({ SLIDE_SECONDS: raw })).toThrow('SLIDE_SECONDS')
   })
 })

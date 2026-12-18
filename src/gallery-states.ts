@@ -162,3 +162,15 @@ export const galleryStates = (): GalleryState[] => {
   out.push({ id: 'placeholder', group: 'First run', title: 'no report yet', card: 'placeholder' })
   return out
 }
+
+/** Five ranked cards for the rotating README image, each a different resort and time of day. */
+export const rotatingCards = (): Card[] => {
+  const specs: Spec[] = [
+    { time: 'day', weather: 'snow', depthCm: 90, snow24Cm: 12 },
+    { time: 'golden', weather: 'clear', depthCm: 70 },
+    { time: 'night', weather: 'light', depthCm: 50, snow24Cm: 6 },
+    { time: 'dawn', weather: 'partly', depthCm: 40 },
+    { time: 'day', weather: 'fog', depthCm: 30 },
+  ]
+  return specs.map((spec, i) => make({ ...spec, rank: { n: i + 1, of: specs.length } }))
+}

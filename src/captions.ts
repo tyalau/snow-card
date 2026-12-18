@@ -19,7 +19,7 @@ export const CAPTIONS = {
     'Borderline. Maybe a short session.',
   ],
   skip: ['Not today. Stay in and wax.', 'The numbers say no. Couch day.', 'Save your legs. Try again tomorrow.'],
-  rain: ['Slush alert. Waterproofs on.', 'Rain in the data. Pack a dry layer.', 'Soggy one. Bring spare gloves.'],
+  rain: ['Rain today. Waterproofs on.', 'Rain in the data. Pack a dry layer.', 'Soggy one. Bring spare gloves.'],
   highWind: ['High wind today. Hold onto your hat.', 'Wind is up. Check the resort page first.'],
   freshSnow: [
     'Fresh snow in the last day. First chair energy.',

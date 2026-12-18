@@ -1,0 +1,63 @@
+name: Snow card
+
+on:
+  schedule:
+    # Off the top of the hour, when GitHub's schedule queue is busiest
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+env:
+  HUSKY: 0
+
+# A deploy that is already running finishes before the next one starts
+concurrency:
+  group: snow-card
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Deploying to GitHub Pages
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup
+        uses: tyalau/.github/.github/actions/setup@main
+
+      - name: Build the cards
+        # An empty variable (no repository variable set) means the default
+        env:
+          TOP_N: ${{ vars.TOP_N }}
+          SLIDE_SECONDS: ${{ vars.SLIDE_SECONDS }}
+        run: pnpm snow
+
+      - name: Check what was built
+        id: built
+        run: |
+          if [ -f out/snow/snow-1.svg ]; then
+            echo "cards=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No new cards were built, so the site keeps the cards it has."
+          fi
+
+      - name: Upload the cards
+        if: steps.built.outputs.cards == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: out/snow
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        if: steps.built.outputs.cards == 'true'
+        uses: actions/deploy-pages@v5

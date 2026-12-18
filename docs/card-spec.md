@@ -6,7 +6,7 @@ Status: reviewed. No open items.
 
 ## 1. Constraints
 
-- One SVG, viewBox 640×280, self-contained: no scripts, no external images or font files, CSS animation only, at most about 100 KB including the font.
+- One SVG, viewBox 640×280, self-contained: no scripts, no external images or font files, CSS animation only, at most about 100 KB including the font. The rotating README image (section 6) holds all the cards and the font once, at most about 250 KB.
 - Font: Varela Round (SIL Open Font License), a rounded face with one weight (400), so bold text is the browser's synthetic bold. The Latin subset is embedded in each SVG as a base64 `@font-face` (the file is about 23 KB, about 31 KB as base64). Font stack: `'Varela Round', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif`. Varela Round has no Japanese glyphs, so the Japanese resort names use the fallback fonts of the viewer's device.
 - Own `prefers-reduced-motion` rule that shows a static frame. Same look in light and dark mode (the card has its own sky).
 - Accessibility: `role="img"`, a `<title>`, and an `aria-label` that reads the numbers and the score label aloud.
@@ -97,19 +97,20 @@ Resort config: `id`, `nameEn`, `nameJp`, `prefecture` (English, for example "Nag
 | ------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Off-season         | every candidate resort under 5 cm       | Simple card, described under "Special states" in section 7: time-aware sky, bare ridge, a stat box with the resort name, prefecture, depth, temperature and wind speed, and a random caption from the off-season pool. No snow layers, score box, depth gauge or rank pill. Only `snow-1.svg` is published, and the manifest has one entry, so the carousel shows one card without controls |
 | Fewer than N       | fewer than N resorts have at least 5 cm | Publish only the resorts that qualify. The carousel shows that many, and the rank pill says "#N of M" with the smaller M                                                                                                                                                                                                                                                                    |
-| Stale              | Open-Meteo fails but the job runs       | Re-render the last good data, dimmed, with "Last updated Xh ago"                                                                                                                                                                                                                                                                                                                            |
+| Stale              | Open-Meteo fails but the job runs       | The job pushes nothing and exits green with a warning, so the last published files stay and the footnote time shows their age. The renderer can draw a dimmed card with "Last updated Xh ago" from last good data, but the job does not use it yet                                                                                                                                          |
 | First run, no data | no good report ever                     | Plain placeholder card: "Snow report loading"                                                                                                                                                                                                                                                                                                                                               |
 
 Note: a static SVG can't tell that the job stopped running altogether. The footnote time is how a viewer sees the age.
 
 ## 6. Published files and `snow-report.json`
 
-All files sit at the root of the `snow-data` branch and are replaced on every run, so a file from an earlier run with more qualifying resorts never lingers.
+All files sit at the root of the GitHub Pages site (`https://tyalau.github.io/snow-card/`) and are replaced on every deploy, so a file from an earlier run with more qualifying resorts never lingers.
 
-| File                         | Content                                                                                                                                                                                                                                                                          |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `snow-1.svg` to `snow-N.svg` | One card per ranked resort, in rank order. N is the number of qualifying resorts, at most `TOP_N`. `snow-1.svg` always exists (in the off-season it is the simple card). The README points at it, so its URL never changes                                                       |
-| `snow-report.json`           | `generatedAt` (ISO time) and `cards`: an array in rank order, each with `rank`, `file`, `resortId`, `nameEn`, `depthCm`, `score`, `label`. The website builds the slides and alt text from it, and it holds the choice log. No secrets, and no data the SVG doesn't already show |
+| File                         | Content                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `snow-1.svg` to `snow-N.svg` | One card per ranked resort, in rank order. N is the number of qualifying resorts, at most `TOP_N`. `snow-1.svg` always exists (in the off-season it is the simple card). The website carousel uses these files                                                                                                                                                                                                                                                                                                                                                                              |
+| `snow-rotating.svg`          | All the ranked cards in one SVG for the profile README, which points at it, so its URL never changes. Each card is shown for 6 seconds (the `SLIDE_SECONDS` environment variable, a whole number from 2 to 30, sets this) and fades into the next over 0.6 seconds, in a loop, and the animation restarts from the first card on every load. Each card sits in its own group with its own id prefix and the font is embedded once. Under reduced motion it shows the first card only. With one card (including the off-season card) it is that card, with no rotation. At most about 250 KB |
+| `snow-report.json`           | `generatedAt` (ISO time), `rotating` (the file name of the rotating SVG) and `cards`: an array in rank order, each with `rank`, `file`, `resortId`, `nameEn`, `depthCm`, `score`, `label`. The website builds the slides and alt text from it, and it holds the choice log. No secrets, and no data the SVG doesn't already show                                                                                                                                                                                                                                                            |
 
 ## 7. Layers (draw order, back to front)
 
@@ -191,7 +192,7 @@ Random pick.
 
 Random pick.
 
-- "Slush alert. Waterproofs on."
+- "Rain today. Waterproofs on."
 - "Rain in the data. Pack a dry layer."
 - "Soggy one. Bring spare gloves."
 
@@ -225,7 +226,7 @@ Picked at random (see above).
 
 - **Qualify:** only resorts with at least 5 cm of snow are ranked, so a bare resort never appears as a "Skip it" card.
 - **Sort:** by score, highest first. Ties go to the deeper base, then to the fixed order in `resorts.ts`, so the order is deterministic.
-- **Keep the top `TOP_N`:** default 5, adjustable up to 16 (the size of the pool). One constant, `TOP_N` in `src/config.ts`, which the `TOP_N` environment variable overrides (a repository variable on GitHub). It must be a whole number from 1 to 16. Anything else fails the run with an error that names the variable. An empty or missing variable means the default.
+- **Keep the top `TOP_N`:** default 5, adjustable up to 16 (the size of the pool). One constant, `TOP_N` in `src/config.ts`, which the `TOP_N` environment variable overrides (a repository variable on GitHub). It must be a whole number from 1 to 16. Anything else fails the run with an error that names the variable. An empty or missing variable means the default. `SLIDE_SECONDS` works the same way: a whole number from 2 to 30, default 6, for how long the rotating image shows each card.
 - **Off-season:** if no resort qualifies, the single simple off-season card is published (see Special states).
 
 **Choosing the candidates (settled in the spec review, step 0b).** Criteria: spread across regions so the ranking isn't one weather system, listed on skimagazine.jp so the numbers can be cross-checked, resorts you'd actually ride, and one mid-mountain elevation per resort so depths are comparable. The list is in this order, which is also the last tie-break in `rank.ts`:
