@@ -14,14 +14,15 @@ Context is layered. This file holds what applies everywhere. Path-scoped rules i
 
 ## Project structure
 
-- `src/` holds the job: `resorts.ts`, `openmeteo.ts`, `weather.ts`, `score.ts`, `rank.ts`, `evaluate.ts`, `table.ts`, `scene-state.ts`, `report.ts`, `captions.ts`, `layers/`, `render-svg.ts`, `gallery.ts`, `main.ts`, with tests next to the code as `*.test.ts`. Not all of these exist yet; see the delivery order in the plan and the spec.
+- `src/` holds the job: `resorts.ts`, `openmeteo.ts`, `weather.ts`, `score.ts`, `rank.ts`, `evaluate.ts`, `table.ts`, `scene-state.ts`, `captions.ts`, `layers/` (one module per layer), `render-svg.ts`, `font.ts`, `gallery-states.ts`, `gallery.ts`, `main.ts`, with tests next to the code as `*.test.ts`. `report.ts` does not exist yet; see the delivery order in the plan and the spec.
+- `assets/` holds Varela Round (`varela-round.woff2`, Latin subset, with its OFL licence), which `font.ts` embeds in each SVG.
 - TypeScript runs directly on Node (type stripping): use erasable syntax only (no `enum`, no parameter properties, no namespaces).
-- `out/` is local output from `pnpm snow` and `pnpm gallery`. It is gitignored.
+- `out/` is local output from `pnpm gallery` (`out/gallery/index.html`, one SVG per state). It is gitignored.
 
 ## Card rules
 
 - The `snow-data` branch is **generated output**. Never hand-edit it; the `snow.yml` workflow force-pushes a single commit to it.
-- No claims about snow quality or lift status. "Fresh snow" is a measured fact (24h snowfall of 15 cm or more); never write "Powder day", "open" or "closed". The one exception is the playful off-season pool ("Lifts are napping"), which describes the season, not a resort. The chairs move between 07:00 and 17:00 as a visual cue only.
+- No claims about snow quality or lift status. The "fresh snow" caption pool is a measured fact (24h snowfall of 15 cm or more); never write "Powder day", "open" or "closed". The one exception is the playful off-season pool ("Lifts are napping"), which describes the season, not a resort. The chairs move between 07:00 and 17:00 as a visual cue only.
 - Captions come from the fixed library in `src/captions.ts` and the spec: at most 60 characters, no number that is not in the data. There is no AI call at runtime.
 - The card is self-contained: no scripts, no external images or fonts, CSS animation only, at most about 100 KB, with its own `prefers-reduced-motion` rule.
 - Data is modelled grid data from Open-Meteo, not resort measurements. Keep the attribution and the "Modelled data" footnote.

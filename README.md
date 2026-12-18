@@ -2,7 +2,7 @@
 
 An animated snow report card for Japanese ski resorts. A scheduled GitHub Actions job scores a handful of resorts from [Open-Meteo](https://open-meteo.com/) data, ranks them, and publishes the top cards as self-contained SVGs.
 
-> Status: early setup. The card design is in [`docs/card-spec.md`](docs/card-spec.md). Fetching, scoring and ranking work; drawing the cards and publishing them are not built yet.
+> Status: early setup. The card design is in [`docs/card-spec.md`](docs/card-spec.md). Fetching, scoring, ranking and drawing the cards work; `pnpm gallery` renders them for review. Publishing them is not built yet.
 
 ## How it will work
 

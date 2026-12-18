@@ -66,13 +66,3 @@ export const scoreResort = (input: ScoreInput): Score => {
   const score = Math.round(clamp((raw / MAX_RAW) * 100, 0, 100))
   return { score, label: labelFor(score) }
 }
-
-export type Chip = 'Fresh snow' | 'Cold and calm'
-
-/** Chips next to the badge. Both are measured facts, with no claim about the snow. */
-export const chipsFor = (input: Pick<ScoreInput, 'snow24Cm' | 'tempC' | 'windMs'>): Chip[] => {
-  const chips: Chip[] = []
-  if (input.snow24Cm >= 15) chips.push('Fresh snow')
-  if (input.tempC <= -5 && input.windMs < 10) chips.push('Cold and calm')
-  return chips
-}
