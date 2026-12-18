@@ -1,6 +1,6 @@
 # Claude Code Instructions for snow-card
 
-A scheduled job that scores Japanese ski resorts from Open-Meteo data, ranks them and publishes animated SVG snow report cards (`snow-1.svg` to `snow-N.svg`) plus `snow-report.json` to the orphan `snow-data` branch. The profile README (`tyalau/tyalau`) shows `snow-1.svg`; the personal site (`tyalau.github.io`) shows a carousel of the top N. It is a **private tool, not a published package**, with no runtime dependencies and no runtime AI. Required Node and pnpm versions live in `engines` and `packageManager` in `package.json`; do not copy version numbers elsewhere.
+A scheduled job that scores Japanese ski resorts from Open-Meteo data, ranks them and publishes animated SVG snow report cards (`snow-1.svg` to `snow-N.svg`) plus `snow-report.json` to the orphan `snow-data` branch. The profile README (`tyalau/tyalau`) shows `snow-1.svg`; the personal site (`tyalau.github.io`) shows a carousel of the top N. It is a **private tool, not a published package**, with one runtime dependency (`zod`, which validates the Open-Meteo response and the `TOP_N` variable) and no runtime AI. Required Node and pnpm versions live in `engines` and `packageManager` in `package.json`; do not copy version numbers elsewhere.
 
 Context is layered. This file holds what applies everywhere. Path-scoped rules in `.claude/rules/` load when you read a matching file.
 
@@ -14,7 +14,7 @@ Context is layered. This file holds what applies everywhere. Path-scoped rules i
 
 ## Project structure
 
-- `src/` holds the job: `resorts.ts`, `openmeteo.ts`, `score.ts`, `scene-state.ts`, `rank.ts`, `report.ts`, `captions.ts`, `layers/`, `render-svg.ts`, `gallery.ts`, `main.ts`, with tests next to the code as `*.test.ts`. Not all of these exist yet; see the delivery order in the plan and the spec.
+- `src/` holds the job: `resorts.ts`, `openmeteo.ts`, `weather.ts`, `score.ts`, `rank.ts`, `evaluate.ts`, `table.ts`, `scene-state.ts`, `report.ts`, `captions.ts`, `layers/`, `render-svg.ts`, `gallery.ts`, `main.ts`, with tests next to the code as `*.test.ts`. Not all of these exist yet; see the delivery order in the plan and the spec.
 - TypeScript runs directly on Node (type stripping): use erasable syntax only (no `enum`, no parameter properties, no namespaces).
 - `out/` is local output from `pnpm snow` and `pnpm gallery`. It is gitignored.
 
@@ -29,6 +29,7 @@ Context is layered. This file holds what applies everywhere. Path-scoped rules i
 ## Environment and secrets
 
 - The card job needs **no secrets**: Open-Meteo needs no key, and `GITHUB_TOKEN` with `contents: write` is enough to push `snow-data`.
+- The one optional setting is the `TOP_N` environment variable (a repository variable on GitHub), a whole number from 1 to 16 that overrides how many cards are published. A value that is not valid fails the run with a zod error. The default lives in `src/config.ts` and `zod` checks the value. For a local run, copy `.env.example` to `.env` (gitignored); `pnpm snow` loads it.
 - `CLAUDE_CODE_OAUTH_TOKEN` is used only by the Claude workflows (review, `@claude`, Dependabot triage), never by the card job. Never print tokens in logs.
 
 ## Workflow
