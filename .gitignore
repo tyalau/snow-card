@@ -6,3 +6,6 @@
 
 .DS_Store
 *.tsbuildinfo
+
+# local settings, see .env.example
+.env

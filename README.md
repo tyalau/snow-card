@@ -2,7 +2,7 @@
 
 An animated snow report card for Japanese ski resorts. A scheduled GitHub Actions job scores a handful of resorts from [Open-Meteo](https://open-meteo.com/) data, ranks them, and publishes the top cards as self-contained SVGs.
 
-> Status: early setup. The card design is in [`docs/card-spec.md`](docs/card-spec.md); the job is not built yet.
+> Status: early setup. The card design is in [`docs/card-spec.md`](docs/card-spec.md). Fetching, scoring and ranking work; drawing the cards and publishing them are not built yet.
 
 ## How it will work
 
@@ -26,6 +26,9 @@ pnpm install
 pnpm lint
 pnpm check-types
 pnpm test
+pnpm snow
 ```
+
+`pnpm snow` fetches live data and prints the ranking. To change how many cards are ranked, set `TOP_N` (a whole number from 1 to 16, default 5; anything else fails the run): copy `.env.example` to `.env` for a local run, or set a repository variable of the same name on GitHub.
 
 See [`CLAUDE.md`](CLAUDE.md) for conventions.

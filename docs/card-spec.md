@@ -19,12 +19,12 @@ Status: reviewed. No open items.
 | `depthCm`                  | `snow_depth` (m, × 100)              | "N cm base"                 | whole cm                |
 | `snow24Cm`                 | sum of the last 24 hourly `snowfall` | "+N cm (24h)"               | whole cm, "0" under 0.5 |
 | `tempC`                    | `temperature_2m`                     | "N °C"                      | whole degrees           |
-| `windMs`                   | `wind_speed_10m` (km/h ÷ 3.6)        | "wind N m/s"                | whole m/s               |
+| `windMs`                   | `wind_speed_10m` (asked for in m/s)  | "wind N m/s"                | whole m/s               |
 | `weatherCode`, `cloudPct`  | `weather_code`, `cloud_cover`        | weather label               | none                    |
 | `now`, `sunrise`, `sunset` | current time and `daily`             | footnote "HH:mm JST"        | minutes                 |
 | `forecast24Cm`             | sum of the next 24 hourly `snowfall` | HUD arrow (later, optional) | whole cm                |
 
-Resort config: `id`, `nameEn`, `nameJp`, `prefecture` (English, for example "Nagano"), `lat`, `lon`, `elevationM` (the point the model uses), `url`. The elevation choice changes the numbers a lot: a Hakuba test at 1,400 m returned 23 cm, while skimagazine listed Happo-one at 49 cm.
+Resort config: `id`, `nameEn`, `nameJp`, `prefecture` (English, for example "Nagano"), `lat`, `lon`, `elevationM` (the point the model uses). The elevation choice changes the numbers a lot: a Hakuba test at 1,400 m returned 23 cm, while skimagazine listed Happo-one at 49 cm.
 
 ## 3. Derived states
 
@@ -78,9 +78,15 @@ Resort config: `id`, `nameEn`, `nameJp`, `prefecture` (English, for example "Nag
 ## 4. Score and text
 
 - **Score 0-100:** depth (up to 40), new snow (up to 25), temperature (up to 15), visibility (up to 10), wind penalty (up to -15), rain penalty -10 (when the precipitation layer is `rain`), scaled to 100. `off` when `depthTier` is `none`.
+  - Depth: `40 × min(1, √(depthCm / 120))`, so the points stop growing at 120 cm.
+  - New snow: `25 × min(1, snow24Cm / 25)`.
+  - Temperature: 8 at -15 °C or below, 15 from -14 to -3, 10 from -2 to 0, 4 from 1 to 2, otherwise 0.
+  - Visibility from the `weather` state: `clear` 10, `partly` 9, `cloudy` 6, `light` 7, `snow` 5, `fog` 2, `heavy` 1, `rain` 0, `storm` 0.
+  - Wind penalty: `15 × clamp((windMs − 8) / 12, 0, 1)`, so nothing up to 8 m/s and the full 15 from 20 m/s.
+  - The best possible raw total is 90, so the score is `round(raw / 90 × 100)`, limited to 0-100. All inputs are the whole numbers the card shows.
 - **Badge label** from the score: `Great` 65 and above, `Good` 45-64, `Marginal` 28-44, `Skip it` below 28.
 - **Chips (shown next to the badge):** `Fresh snow` when `snow24Cm` ≥ 15. `Cold and calm` when `tempC` ≤ -5 and wind is under 10 m/s: two measured facts, with no claim about the snow. No caption says "dry", "deep" or "perfect". Never "Powder day".
-- **Caption:** one line, at most 60 characters, picked from the fixed pool of 3 or 4 lines for the score label (`pool[dayNumber % pool.length]`, Japan time, see section 8), with overrides for the off-season card, rain, `high` wind and fresh snow (the order and every line are in section 8). Captions never contain a number that isn't in the data, and never claim snow quality or lift status. Style: no pill and no background, dark text at about 85% opacity, semibold, 15 px, baseline at y 243, on the snow at the bottom left, the same family as the footnote. On the off-season card the caption uses the same white-with-outline style as the footnote.
+- **Caption:** one line, at most 60 characters, picked from the fixed pool of 3 or 4 lines for the score label (a random pick, see section 8), with overrides for the off-season card, rain, `high` wind and fresh snow (the order and every line are in section 8). Captions never contain a number that isn't in the data, and never claim snow quality or lift status. Style: no pill and no background, dark text at about 85% opacity, semibold, 15 px, baseline at y 243, on the snow at the bottom left, the same family as the footnote. On the off-season card the caption uses the same white-with-outline style as the footnote.
 - **Footnote:** "Modelled data · Open-Meteo · HH:mm JST", for example "Modelled data · Open-Meteo · 12:00 JST" (the data's time, in Japan time). Style: no pill and no background, dark text at reduced opacity (about 60%). On the off-season card, where the text sits on bare ground, use white text at about 90% opacity with a faint dark outline (about 40% opacity, 2.6 px, painted behind the text) instead.
 - **Names:** English name, Japanese name below it, and the prefecture in English (for example "Hokkaido" or "Nagano") on the same row as the English name, right-aligned in the stat box, in the same pale blue-grey as the Japanese name at 11 px. It is fixed text from the resort config, not data. The prefecture is shown on its own, so the Yuzawa resorts read "Niigata". The candidate list with each prefecture is in section 9.
 - **Rank pill:** a small "#N of M" tag near the resort name (for example "#2 of 5"), where M is the number of ranked resorts that run. It tells carousel viewers the order. The README shows `snow-1.svg`, so its card reads "#1 of M". Hidden when M is 1 and on the off-season card. Position and style: see section 10.
@@ -125,7 +131,7 @@ Each layer reads one or two states from section 3 and uses only their names, nev
 
 ### Special states
 
-- **Off-season** (every candidate resort under 5 cm): a deliberately **simpler card** for one resort picked at random from the whole list in section 9, whatever its score or rank (no resort qualifies, so there is no ranking to use). The pick is seeded by the Japan date, like the caption but as a separate draw, so it stays the same through the day and the hourly runs don't flip it. The card shows that resort's own numbers (its real depth, temperature and wind speed). It has the time-aware sky, a calm bare ridge and the stat box with the resort name, prefecture, the real depth (0 to 4 cm), temperature and wind speed, each with its icon. The 24h snow and weather rows are left out, and so are the precipitation, fresh-snow and wind layers, the score box, the depth gauge and the rank pill. The caption is one of the four off-season lines in section 8, picked at random (seeded by the Japan date, so it stays the same through the day), and it is shown in white with a faint outline because it sits on bare ground.
+- **Off-season** (every candidate resort under 5 cm): a deliberately **simpler card** for one resort picked at random from the whole list in section 9, whatever its score or rank (no resort qualifies, so there is no ranking to use). The pick is random on every run, so it can change from one hourly run to the next. The card shows that resort's own numbers (its real depth, temperature and wind speed). It has the time-aware sky, a calm bare ridge and the stat box with the resort name, prefecture, the real depth (0 to 4 cm), temperature and wind speed, each with its icon. The 24h snow and weather rows are left out, and so are the precipitation, fresh-snow and wind layers, the score box, the depth gauge and the rank pill. The caption is one of the four off-season lines in section 8, picked at random, and it is shown in white with a faint outline because it sits on bare ground.
 - **Data stale** (Open-Meteo failed but the job ran): the card re-renders the last good data, dimmed, with "Last updated Xh ago". See section 5.
 - **Reduced motion:** the SVG carries its own `prefers-reduced-motion` rule that shows a static frame, so it works on both the README and the website.
 
@@ -134,7 +140,7 @@ A gallery fixture renders a matrix of these states (time × weather × depth, pl
 ## 8. Captions
 
 - **Caption library** (`src/captions.ts`, mirrored in `docs/card-spec.md`): 3 or 4 lines for each score label (`Great`, `Good`, `Marginal`, `Skip it`), plus the override lines (rain, high wind) and the off-season pool. It starts from the preview card's `CAP` table. The library is written once, offline, in a normal Claude Code session.
-- **Date-seeded pick:** the line is `pool[dayNumber % pool.length]`, where `dayNumber` is the day count in Japan time. It changes daily and never repeats two days running. It is stable within a day, so the hourly runs don't make the text flicker. The off-season pool is the exception: it picks a pseudo-random line seeded by the Japan date, so it is still stable within a day but can repeat on consecutive days.
+- **Random pick:** the caption is decoration, so every pool is picked at random on each run, with no seed. It can change from one hourly run to the next and can repeat.
 - **Rules for every line:** at most 60 characters, no number that isn't in the data, no claim about snow quality or lift status (the off-season pool is the one exception, see section 1). A unit test checks the length and a banned-word list ("powder day", "open", "closed" and similar) over the whole library. The same test reads the lists below and checks they match `src/captions.ts`, so the spec and the code cannot drift.
 - **Style:** colours, flourishes and moods are not chosen at runtime. They follow from the layer states in the table in section 7, so there is no `mood`, `palette`, `flourish` or Japanese tagline. To add one later, add it to the spec as a derived state first.
 - **Where Claude still helps:** writing and revising the library, and the per-PR Claude review, which checks captions against the spec.
@@ -151,7 +157,7 @@ The first rule that applies wins:
 
 ### Great (score 65 and above)
 
-Picked by date, see above.
+Random pick, see above.
 
 - "The numbers look great. Wax up and go."
 - "Strong score today. Set the early alarm."
@@ -159,7 +165,7 @@ Picked by date, see above.
 
 ### Good (45 to 64)
 
-Picked by date.
+Random pick.
 
 - "Solid enough. Worth the early train."
 - "A decent day on paper. Pack a snack."
@@ -167,7 +173,7 @@ Picked by date.
 
 ### Marginal (28 to 44)
 
-Picked by date.
+Random pick.
 
 - "Could go either way. Check the resort page."
 - "A coin flip today. Pack a spare mood."
@@ -175,7 +181,7 @@ Picked by date.
 
 ### Skip it (below 28)
 
-Picked by date.
+Random pick.
 
 - "Not today. Stay in and wax."
 - "The numbers say no. Couch day."
@@ -183,7 +189,7 @@ Picked by date.
 
 ### Rain
 
-Picked by date.
+Random pick.
 
 - "Slush alert. Waterproofs on."
 - "Rain in the data. Pack a dry layer."
@@ -191,14 +197,14 @@ Picked by date.
 
 ### High wind
 
-Picked by date. The first line is the one in the preview.
+Random pick. The first line is the one in the preview.
 
 - "High wind today. Hold onto your hat."
 - "Wind is up. Check the resort page first."
 
 ### Fresh snow
 
-Picked by date. The chip next to the badge also says "Fresh snow" on these days.
+Random pick. The chip next to the badge also says "Fresh snow" on these days.
 
 - "Fresh snow in the last day. First chair energy."
 - "New snow just landed. Go be first."
@@ -206,7 +212,7 @@ Picked by date. The chip next to the badge also says "Fresh snow" on these days.
 
 ### Off-season
 
-Picked at random, seeded by the Japan date (see above).
+Picked at random (see above).
 
 - "Let's wait for the next snow season."
 - "Lifts are napping. See you in winter."
@@ -219,7 +225,7 @@ Picked at random, seeded by the Japan date (see above).
 
 - **Qualify:** only resorts with at least 5 cm of snow are ranked, so a bare resort never appears as a "Skip it" card.
 - **Sort:** by score, highest first. Ties go to the deeper base, then to the fixed order in `resorts.ts`, so the order is deterministic.
-- **Keep the top `TOP_N`:** default 5, adjustable up to 16 (the size of the pool). One constant, `TOP_N` in `src/config.ts`.
+- **Keep the top `TOP_N`:** default 5, adjustable up to 16 (the size of the pool). One constant, `TOP_N` in `src/config.ts`, which the `TOP_N` environment variable overrides (a repository variable on GitHub). It must be a whole number from 1 to 16. Anything else fails the run with an error that names the variable. An empty or missing variable means the default.
 - **Off-season:** if no resort qualifies, the single simple off-season card is published (see Special states).
 
 **Choosing the candidates (settled in the spec review, step 0b).** Criteria: spread across regions so the ranking isn't one weather system, listed on skimagazine.jp so the numbers can be cross-checked, resorts you'd actually ride, and one mid-mountain elevation per resort so depths are comparable. The list is in this order, which is also the last tie-break in `rank.ts`:
@@ -243,7 +249,7 @@ Picked at random, seeded by the Japan date (see above).
 | 15  | Shiga Kogen         | Nagano           |
 | 16  | Marunuma Kogen      | Gunma            |
 
-Naeba, GALA Yuzawa and Ishiuchi Maruyama are the Yuzawa resorts. The coordinates and elevations are not verified yet. Step 1 checks each resort's numbers against skimagazine, and any resort whose model depth is far off gets a different elevation or is dropped. The model grid is coarse, so resorts that sit close together can get near-identical weather. The list was cut from 20 to 16 for that reason: in each of the four closest pairs, one resort was dropped (Kagura next to Naeba, Hakuba Cortina next to Happo-one, Myoko Suginohara next to Akakura, Madarao Kogen next to Nozawa Onsen). The closest pairs left are GALA Yuzawa and Ishiuchi Maruyama (about 15 km) and Niseko and Rusutsu (about 25 km). If step 1 shows two near-identical cards ranking side by side, drop one of the pair or limit a ranking to one resort per area.
+Naeba, GALA Yuzawa and Ishiuchi Maruyama are the Yuzawa resorts. The elevation is the middle of the resort's published base and top heights (the sources differ by a few tens of metres). It changes the modelled temperature but barely the depth, because the depth comes from the model's grid cell. The coordinates were checked against the ski areas' positions in OpenStreetMap, and seven that were 4 to 15 km out (Sahoro, Appi, Nekoma, Naeba, Ishiuchi, Shiga Kogen, Marunuma) were moved; the rest are within about 3 km. skimagazine could not be reached to compare its numbers. The model grid is coarse, so resorts that sit close together can get near-identical weather. The list was cut from 20 to 16 for that reason: in each of the four closest pairs, one resort was dropped (Kagura next to Naeba, Hakuba Cortina next to Happo-one, Myoko Suginohara next to Akakura, Madarao Kogen next to Nozawa Onsen). The closest pairs left are GALA Yuzawa and Ishiuchi Maruyama (about 15 km) and Niseko and Rusutsu (about 25 km). If step 1 shows two near-identical cards ranking side by side, drop one of the pair or limit a ranking to one resort per area.
 
 The ranking is recomputed every hour, so #1 can change during the day if two resorts' scores cross. That is what "best right now" means. If it flips too often, an optional later fix is to lock #1 for a few hours.
 The ranking is logged in `snow-report.json`.

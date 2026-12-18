@@ -9,7 +9,7 @@
     "pnpm": ">=12.14.0"
   },
   "scripts": {
-    "snow": "node src/main.ts",
+    "snow": "node --env-file-if-exists=.env src/main.ts",
     "gallery": "node src/gallery.ts",
     "lint": "eslint --max-warnings 0 .",
     "check-types": "tsc --noEmit",
@@ -34,5 +34,8 @@
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },
-  "prettier": "@tyalau/prettier-config"
+  "prettier": "@tyalau/prettier-config",
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
 }
