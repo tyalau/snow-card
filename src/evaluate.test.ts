@@ -37,9 +37,9 @@ describe('evaluate', () => {
     expect(nozawa).toMatchObject({ depthCm: 0, label: 'off', score: 0 })
   })
 
-  test('derives the weather, the precipitation layer and the chips', () => {
+  test('derives the weather and the precipitation layer', () => {
     const niseko = evaluate(RESORTS, observations).all[0]
-    expect(niseko).toMatchObject({ weather: 'light', precipitation: 'light', chips: ['Cold and calm'] })
+    expect(niseko).toMatchObject({ weather: 'light', precipitation: 'light' })
   })
 
   test('with no resort at 5 cm, picks one of the 16 for the off-season card', () => {

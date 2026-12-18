@@ -13,11 +13,10 @@ const row = (rank: string, e: Evaluated): string =>
     padLeft(e.windMs, 5),
     pad(`  ${e.weather}`, 10),
     padLeft(e.label === 'off' ? '-' : e.score, 6),
-    pad(`  ${e.label}`, 11),
-    e.chips.join(', '),
+    `  ${e.label}`,
   ].join(' ')
 
-const HEADER = `${pad('#', 4)} ${pad('Resort', 21)} ${padLeft('cm', 6)} ${padLeft('24h', 6)} ${padLeft('°C', 5)} ${padLeft('m/s', 5)} ${pad('  weather', 10)} ${padLeft('score', 6)} ${pad('  label', 11)} chips`
+const HEADER = `${pad('#', 4)} ${pad('Resort', 21)} ${padLeft('cm', 6)} ${padLeft('24h', 6)} ${padLeft('°C', 5)} ${padLeft('m/s', 5)} ${pad('  weather', 10)} ${padLeft('score', 6)} ${'  label'}`
 
 /** A plain-text table for the terminal: the ranking first, then the resorts that did not qualify. */
 export const formatTable = (evaluation: Evaluation): string => {

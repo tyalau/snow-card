@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { chipsFor, labelFor, scoreResort, type ScoreInput } from './score.ts'
+import { labelFor, scoreResort, type ScoreInput } from './score.ts'
 
 const best: ScoreInput = { depthCm: 120, snow24Cm: 25, tempC: -5, windMs: 0, weather: 'clear' }
 
@@ -66,22 +66,5 @@ describe('labelFor', () => {
     [0, 'Skip it'],
   ] as const)('score %i is %s', (score, expected) => {
     expect(labelFor(score)).toBe(expected)
-  })
-})
-
-describe('chipsFor', () => {
-  test('Fresh snow from 15 cm in 24 hours', () => {
-    expect(chipsFor({ snow24Cm: 14, tempC: 0, windMs: 0 })).toEqual([])
-    expect(chipsFor({ snow24Cm: 15, tempC: 0, windMs: 0 })).toEqual(['Fresh snow'])
-  })
-
-  test('Cold and calm at -5 °C or below with wind under 10 m/s', () => {
-    expect(chipsFor({ snow24Cm: 0, tempC: -5, windMs: 9 })).toEqual(['Cold and calm'])
-    expect(chipsFor({ snow24Cm: 0, tempC: -4, windMs: 0 })).toEqual([])
-    expect(chipsFor({ snow24Cm: 0, tempC: -5, windMs: 10 })).toEqual([])
-  })
-
-  test('both chips can show together', () => {
-    expect(chipsFor({ snow24Cm: 20, tempC: -8, windMs: 2 })).toEqual(['Fresh snow', 'Cold and calm'])
   })
 })
