@@ -37,7 +37,6 @@ type Spec = {
   snow24Cm?: number
   tempC?: number
   windMs?: number
-  rank?: Card['rank']
   stale?: Card['stale']
 }
 
@@ -64,7 +63,6 @@ const make = (spec: Spec): Card => {
   const evaluated = evaluateResort(resort, obs)
   const caption = longest(CAPTIONS[poolFor(evaluated)])
   const card: Card = { ...evaluated, caption }
-  if (spec.rank) card.rank = spec.rank
   if (spec.stale) card.stale = spec.stale
   return card
 }
@@ -75,7 +73,6 @@ const state = (id: string, group: string, title: string, spec: Spec): GallerySta
 export const galleryStates = (): GalleryState[] => {
   next = 0
   const out: GalleryState[] = []
-  const rank = { n: 2, of: 5 }
 
   for (const time of TIMES) {
     for (const weather of WEATHERS) {
@@ -86,7 +83,6 @@ export const galleryStates = (): GalleryState[] => {
           weather,
           snow24Cm: falling ? 8 : 0,
           tempC: weather === 'rain' ? 3 : -5,
-          rank,
         })
       )
     }
@@ -100,7 +96,7 @@ export const galleryStates = (): GalleryState[] => {
     ['buried', 180],
   ]
   for (const [tier, depthCm] of depths) {
-    out.push(state(`depth-${tier}`, 'Snow depth', `${tier}, ${depthCm} cm`, { depthCm, rank }))
+    out.push(state(`depth-${tier}`, 'Snow depth', `${tier}, ${depthCm} cm`, { depthCm }))
   }
 
   for (const [tier, snow24Cm] of [
@@ -108,7 +104,7 @@ export const galleryStates = (): GalleryState[] => {
     ['some', 8],
     ['fresh', 22],
   ] as const) {
-    out.push(state(`fresh-${tier}`, 'New snow in 24 hours', `${tier}, ${snow24Cm} cm`, { snow24Cm, rank }))
+    out.push(state(`fresh-${tier}`, 'New snow in 24 hours', `${tier}, ${snow24Cm} cm`, { snow24Cm }))
   }
 
   for (const [band, tempC, weather] of [
@@ -117,7 +113,7 @@ export const galleryStates = (): GalleryState[] => {
     ['mild', 3, 'clear'],
     ['rain', 3, 'rain'],
   ] as const) {
-    out.push(state(`temp-${band}`, 'Temperature', `${band}, ${tempC} °C`, { tempC, weather, rank }))
+    out.push(state(`temp-${band}`, 'Temperature', `${band}, ${tempC} °C`, { tempC, weather }))
   }
 
   for (const [tier, windMs] of [
@@ -126,7 +122,7 @@ export const galleryStates = (): GalleryState[] => {
     ['strong', 12],
     ['high', 18],
   ] as const) {
-    out.push(state(`wind-${tier}`, 'Wind', `${tier}, ${windMs} m/s`, { windMs, weather: 'snow', snow24Cm: 6, rank }))
+    out.push(state(`wind-${tier}`, 'Wind', `${tier}, ${windMs} m/s`, { windMs, weather: 'snow', snow24Cm: 6 }))
   }
 
   const labels: [string, Spec][] = [
@@ -135,10 +131,7 @@ export const galleryStates = (): GalleryState[] => {
     ['marginal', { depthCm: 20, snow24Cm: 0, tempC: -1, windMs: 2, weather: 'cloudy' }],
     ['skip', { depthCm: 8, snow24Cm: 0, tempC: 3, windMs: 12, weather: 'cloudy' }],
   ]
-  for (const [label, spec] of labels) out.push(state(`label-${label}`, 'Score label and face', label, { ...spec, rank }))
-
-  out.push(state('rank-one-of-one', 'Rank pill', 'one ranked card: no pill', { rank: { n: 1, of: 1 } }))
-  out.push(state('rank-last', 'Rank pill', '#5 of 5', { rank: { n: 5, of: 5 } }))
+  for (const [label, spec] of labels) out.push(state(`label-${label}`, 'Score label and face', label, spec))
 
   for (const time of TIMES)
     out.push(state(`off-season-${time}`, 'Off-season', `off-season, ${time}`, { time, depthCm: 0, tempC: 6 }))
@@ -156,9 +149,20 @@ export const galleryStates = (): GalleryState[] => {
       snow24Cm: 12,
       weather: 'snow',
       stale: { hoursAgo: 3 },
-      rank,
     })
   )
   out.push({ id: 'placeholder', group: 'First run', title: 'no report yet', card: 'placeholder' })
   return out
+}
+
+/** Five cards for the rotating README image, each a different resort and time of day. */
+export const rotatingCards = (): Card[] => {
+  const specs: Spec[] = [
+    { time: 'day', weather: 'snow', depthCm: 90, snow24Cm: 12 },
+    { time: 'golden', weather: 'clear', depthCm: 70 },
+    { time: 'night', weather: 'light', depthCm: 50, snow24Cm: 6 },
+    { time: 'dawn', weather: 'partly', depthCm: 40 },
+    { time: 'day', weather: 'fog', depthCm: 30 },
+  ]
+  return specs.map(make)
 }

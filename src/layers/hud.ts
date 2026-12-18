@@ -51,17 +51,13 @@ const statPill = (c: Ctx): string => {
   ].join('')
 }
 
-/** The score pill at the top right, with the rank pill under it. */
+/** The score pill at the top right. */
 const scorePill = (c: Ctx): string => {
   const { card } = c
   if (card.label === 'off') return ''
   const colour = BADGE[card.label] ?? '#fff'
   const badge = `<g ${FONT}><text x="${W - 136}" y="33" font-size="10.5" font-weight="700" letter-spacing=".6" fill="${colour}">${card.label.toUpperCase()}</text><text x="${W - 136}" y="62" fill="#fff"><tspan font-size="28" font-weight="700">${card.score}</tspan><tspan font-size="11" dx="3" fill="${PALE}">/ 100</tspan></text></g>`
-  let out = [pill(W - 150, 14, 136, 60), badge, scoreFace(W - 39, 44, card.label)].join('')
-  if (card.rank && card.rank.of > 1) {
-    out += `${pill(W - 78, 82, 64, 22)}<text ${FONT} x="${W - 46}" y="97" font-size="11" font-weight="600" text-anchor="middle" fill="#fff">#${card.rank.n} of ${card.rank.of}</text>`
-  }
-  return out
+  return [pill(W - 150, 14, 136, 60), badge, scoreFace(W - 39, 44, card.label)].join('')
 }
 
 /** The depth gauge on the right edge, with a marker at the depth (0 to 200 cm). */

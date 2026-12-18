@@ -28,8 +28,9 @@ const ANIMATION = [
   '@media (prefers-reduced-motion:reduce){.fl,.dr,.sw,.ch,.st{animation:none}.fl{transform:translate(0,var(--y0))}.tw{animation:none;opacity:.7}}',
 ].join('')
 
-const open = (label: string, title: string): string =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${escapeXml(label)}"><title>${escapeXml(title)}</title><style>${fontFace()}${ANIMATION}</style>`
+/** The opening `<svg>` and `<title>`, then the stylesheet: the font, the animations and any `css` of the caller. */
+export const svgOpen = (label: string, title: string, css = ''): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${escapeXml(label)}"><title>${escapeXml(title)}</title><style>${fontFace()}${ANIMATION}${css}</style>`
 
 const label = (c: Ctx): string => {
   const { card } = c
@@ -38,23 +39,21 @@ const label = (c: Ctx): string => {
   return `${base}, ${card.snow24Cm} cm new snow, ${card.tempC} °C, ${WEATHER_LOOK[card.weather].label}. Score ${card.score}, ${card.label}.`
 }
 
-/** One resort's card as a self-contained animated SVG. `uid` keeps element ids unique when several cards share a page. */
-export const renderCard = (card: Card, uid = 's'): string => {
+/** A card's picture and its spoken description, without the `<svg>` wrapper, so cards can share one. */
+export const drawCard = (card: Card, uid: string): { label: string; body: string } => {
   const c = buildContext(card, uid)
   const defs = `<defs>${skyDefs(c)}${snowClip(c)}<clipPath id="${uid}r"><rect width="${W}" height="${H}" rx="14"/></clipPath></defs>`
   const dim = card.stale ? `<rect width="${W}" height="${H}" fill="#0b1226" opacity=".38"/>` : ''
   const layers = [sky, celestial, clouds, ridge, haze, lift, trees, snowpack, precipitation, windStreaks, overlay].map((layer) =>
     layer(c)
   )
-  return [
-    open(label(c), `${card.resort.nameEn} snow report`),
-    defs,
-    `<g clip-path="url(#${uid}r)">`,
-    ...layers,
-    dim,
-    hud(c),
-    '</g></svg>',
-  ].join('')
+  return { label: label(c), body: [defs, `<g clip-path="url(#${uid}r)">`, ...layers, dim, hud(c), '</g>'].join('') }
+}
+
+/** One resort's card as a self-contained animated SVG. `uid` keeps element ids unique when several cards share a page. */
+export const renderCard = (card: Card, uid = 's'): string => {
+  const { label: description, body } = drawCard(card, uid)
+  return `${svgOpen(description, `${card.resort.nameEn} snow report`)}${body}</svg>`
 }
 
 /** The plain card for the first run, before any report exists. */
@@ -63,7 +62,7 @@ export const renderPlaceholder = (): string => {
   const title = `<text font-family="${FONT_FAMILY}" x="${W / 2}" y="${H / 2 + 6}" font-size="22" font-weight="600" text-anchor="middle" fill="#fff">Snow report loading</text>`
   const note = `<text font-family="${FONT_FAMILY}" x="16" y="262.5" font-size="9.5" fill="#fff" opacity=".9">Modelled data · Open-Meteo</text>`
   return [
-    open('Snow report loading.', 'Snow report loading'),
+    svgOpen('Snow report loading.', 'Snow report loading'),
     defs,
     `<g clip-path="url(#pr)"><rect width="${W}" height="${H}" fill="url(#pl)"/>`,
     title,

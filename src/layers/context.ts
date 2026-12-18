@@ -9,8 +9,6 @@ export const H = 280
 /** What the renderer needs for one card: the evaluated resort, its caption and, optionally, its place in the ranking. */
 export type Card = Evaluated & {
   caption: string
-  /** Position `n` of `of` ranked cards. Hidden when `of` is 1 and on the off-season card. */
-  rank?: { n: number; of: number }
   /** The card is drawn from the last good report, this many whole hours old. */
   stale?: { hoursAgo: number }
 }

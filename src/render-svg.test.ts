@@ -52,18 +52,17 @@ describe('renderCard', () => {
     expect(svg).toMatch(/aria-label="[^"]*cm snow depth[^"]*Score \d+, Great\./)
   })
 
-  test('the winter card shows the score, the rank pill and the depth gauge', () => {
+  test('the winter card shows the score and the depth gauge', () => {
     const svg = renderCard(cardOf('time-day-clear'))
     expect(svg).toContain('/ 100')
-    expect(svg).toContain('#2 of 5')
     expect(svg).toContain('text-anchor="end" font-size="10"')
   })
 
-  test('hides the rank pill when only one card is ranked', () => {
-    expect(renderCard(cardOf('rank-one-of-one'))).not.toContain(' of 1')
+  test('has no rank label on any card', () => {
+    expect(renderCard(cardOf('time-day-clear'))).not.toMatch(/#\d+ of \d+/)
   })
 
-  test('the off-season card has no score, rank pill, gauge, snow row or falling snow', () => {
+  test('the off-season card has no score, gauge, snow row or falling snow', () => {
     const svg = renderCard(cardOf('off-season-day'))
     expect(svg).toContain('off-season')
     expect(svg).not.toMatch(/\/ 100|#\d of|\(24h\)|class="fl"/)
