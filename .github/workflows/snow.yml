@@ -2,8 +2,9 @@ name: Snow card
 
 on:
   schedule:
-    # Off the top of the hour, when GitHub's schedule queue is busiest
-    - cron: "17 * * * *"
+    # Off the top of the hour, when GitHub's schedule queue is busiest. Two slots an hour, because GitHub delays
+    # or drops some scheduled runs and a single slot left gaps of several hours.
+    - cron: "17,47 * * * *"
   workflow_dispatch:
 
 env:

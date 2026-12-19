@@ -21,7 +21,7 @@ Context is layered. This file holds what applies everywhere. Path-scoped rules i
 
 ## Card rules
 
-- The published site is **generated output**: `snow.yml` builds `out/snow` and deploys it to GitHub Pages every hour. Never commit those files.
+- The published site is **generated output**: `snow.yml` builds `out/snow` and deploys it to GitHub Pages on a schedule (two slots an hour, because GitHub may delay or skip scheduled runs). Never commit those files.
 - No claims about snow quality or lift status. The "fresh snow" caption pool is a measured fact (24h snowfall of 15 cm or more); never write "Powder day", "open" or "closed". The one exception is the playful off-season pool ("Lifts are napping"), which describes the season, not a resort. The chairs move between 07:00 and 17:00 as a visual cue only.
 - Captions come from the fixed library in `src/captions.ts` and the spec: at most 60 characters, no number that is not in the data. There is no AI call at runtime.
 - The card is self-contained: no scripts, no external images or fonts, CSS animation only, at most about 100 KB (the rotating image at most about 250 KB), with its own `prefers-reduced-motion` rule.
