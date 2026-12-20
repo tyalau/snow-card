@@ -90,7 +90,7 @@ export const renderRotating = (cards: readonly Card[], slideSeconds: number = SL
   if (!first) throw new Error('No cards to rotate')
   if (cards.length === 1) return renderCard(first)
   const drawn = cards.map((card, i) => drawCard(card, `r${i}`))
-  const label = `Snow report, rotating through ${cards.map((c) => c.resort.nameEn).join(', ')}.`
+  const label = `Snow report, rotating through ${cards.length} resorts. ${drawn.map((d) => d.label).join(' ')}`
   // The first card goes last, so it is on top.
   const slides = drawn.map(({ body }, i) => `<g class="rs rs${i}">${body}</g>`).reverse()
   return `${svgOpen(label, 'Snow report', css(cards.length, slideSeconds))}${slides.join('')}${progressDots(cards.length)}</svg>`

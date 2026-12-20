@@ -1,7 +1,7 @@
 /node_modules
 /coverage
 
-# local output of `pnpm snow` and `pnpm gallery` (the published copy lives on the snow-data branch)
+# local output of `pnpm snow` and `pnpm gallery` (the published copy is the GitHub Pages site)
 /out/
 
 .DS_Store
