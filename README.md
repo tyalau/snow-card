@@ -2,7 +2,7 @@
 
 An animated snow report card for Japanese ski resorts. A scheduled GitHub Actions job scores a handful of resorts from [Open-Meteo](https://open-meteo.com/) data, ranks them, and publishes the top cards as self-contained SVGs.
 
-> Status: early setup. The card design is in [`docs/card-spec.md`](docs/card-spec.md). Fetching, scoring, ranking and drawing the cards work, and `pnpm snow` writes `snow-1.svg` to `snow-N.svg` and `snow-report.json` to `out/snow`. `pnpm gallery` renders every state for review. The scheduled workflow that publishes them is in place but not switched on yet.
+> Status: live. The card design is in [`docs/card-spec.md`](docs/card-spec.md). Fetching, scoring, ranking and drawing the cards work, and `pnpm snow` writes `snow-1.svg` to `snow-N.svg` and `snow-report.json` to `out/snow`. `pnpm gallery` renders every state for review. A scheduled workflow publishes them to GitHub Pages. GitHub delays or drops some scheduled runs, so the cards refresh every few hours, not on the dot every hour.
 
 ## How it works
 
