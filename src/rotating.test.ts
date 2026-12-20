@@ -83,9 +83,13 @@ describe('renderRotating', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  test('is a labelled image that names every resort', () => {
-    expect(svg).toMatch(/role="img" aria-label="Snow report, rotating through [^"]+"/)
-    for (const card of cards) expect(svg).toContain(card.resort.nameEn)
+  test('is a labelled image that reads every card aloud, with its numbers and score label', () => {
+    const label = svg.match(/role="img" aria-label="([^"]+)"/)?.[1] ?? ''
+    expect(label).toContain('rotating through 5 resorts')
+    for (const card of cards) {
+      expect(label).toContain(`${card.resort.nameEn}: ${card.depthCm} cm snow depth`)
+      expect(label).toContain(`Score ${card.score}, ${card.label}.`)
+    }
   })
 
   test('has one progress dot per card, with the dot of the card on show lit', () => {
